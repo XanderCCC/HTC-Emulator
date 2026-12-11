@@ -73,6 +73,11 @@ $('pick-htc').addEventListener('change', async e => {
       $('now-playing').textContent = file ? file.name.replace(/\.mp3$/i, '') : '–';
     });
     app.player.muted = $('mute').checked;
+    app.player.onBlocked = () => {
+      if (app.blockedNoted) return;
+      app.blockedNoted = true;
+      log('The browser blocked sound. Click anywhere on the page to turn announcements on.', 'warn');
+    };
     $('status').textContent = `Loaded ${model.journeys.length} journeys, ${mediaCount} announcements, ${presentation.events.length} events` +
       (meta.HC_VERSION ? ` · content ${meta.HC_VERSION}` : '') + (meta.CREATED ? ` · ${meta.CREATED}` : '');
     const dl = $('journey-options');
@@ -418,3 +423,8 @@ setInterval(() => {
   const now = performance.now();
   if (now - lastDraw > 250) { lastDraw = now; drawRoute(); refreshTft(); }
 }, 100);
+
+// Any click or key press lets the browser play announcements later (Safari).
+for (const ev of ['pointerdown', 'keydown']) {
+  document.addEventListener(ev, () => app.player?.unlock(), { capture: true });
+}

@@ -66,6 +66,23 @@ export class AudioPlayer {
     this.current = null;
     this.volume = 1;
     this.muted = false;
+    this.unlocked = false;
+    this.onBlocked = () => {};
+  }
+
+  // Safari (and other browsers' autoplay rules) only let an audio element
+  // play from a timer once it has played inside a click or key press.
+  // Call this from any user gesture; it plays a moment of silence once.
+  unlock() {
+    if (this.unlocked || this.current) return;
+    const rate = 8000, n = 400, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    this.el.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    this.el.play().then(() => { this.unlocked = true; }).catch(() => {});
   }
 
   url(file) {
@@ -98,7 +115,10 @@ export class AudioPlayer {
       const f = this.current.files[this.current.i++];
       this.el.src = this.url(f);
       this.el.volume = this.muted ? 0 : this.volume;
-      this.el.play().catch(() => this.next());
+      this.el.play().then(() => { this.unlocked = true; }).catch(err => {
+        if (err && err.name === 'NotAllowedError') this.onBlocked();
+        this.next();
+      });
       this.onChange(this.current, f);
       return;
     }
