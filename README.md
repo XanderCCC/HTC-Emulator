@@ -67,8 +67,11 @@ logs; the rest are one-row timing lag):
 | `js/config.js` | Reads cues, scripts and the Events table from the Lua |
 | `js/engine.js` | Stop tracking and cue triggering |
 | `js/presenter.js` | Template expansion, LED pages, audio playlist |
-| `js/led.js` | Dot-matrix interior and destination signs |
+| `js/led.js`, `js/font.js` | Dot-matrix interior and destination signs, original LED font |
+| `js/tft.js` | Interior TFT next-stop screen (switch on or off in the page) |
 | `js/sources.js`, `js/triplog.js` | Simulated drive and trip-log replay |
 | `vendor/sqljs` | [sql.js](https://github.com/sql-js/sql.js) 1.13.0 (MIT) |
 
-Planned: a TFT next-stop screen and a fuller DG3-style driver controller.
+Planned: a fuller DG3-style driver controller.
+
+The TFT screen uses an original navy theme inspired by current UK operator screens; it includes no operator logos or artwork.

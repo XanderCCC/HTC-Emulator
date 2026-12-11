@@ -44,6 +44,13 @@
         <label><input type="checkbox" id="mute"> Mute</label>
       </div>
     </div>
+    <div class="panel" id="tft-panel">
+      <div class="row head-row">
+        <h2>Interior TFT</h2><span class="spacer"></span>
+        <label class="small"><input type="checkbox" id="tft-on" checked> Show</label>
+      </div>
+      <div id="tft"></div>
+    </div>
     <div class="panel grow">
       <h2>Journey <span id="journey-title" class="muted"></span></h2>
       <ol id="stop-list" class="stops"></ol>
@@ -83,6 +90,7 @@
         <div class="row">
           <button id="sim-start" disabled>Start drive</button>
           <button id="door-btn" disabled>Doors: auto</button>
+          <button id="bell-btn" disabled>Ring bell</button>
         </div>
       </div>
       <div class="tab-body hidden" id="tab-replay">

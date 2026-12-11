@@ -6,6 +6,7 @@ import { LedSign, DestinationSign } from './led.js';
 import { SimDrive, LogReplay } from './sources.js';
 import { parseTripLog, mergeLogs } from './triplog.js';
 import { distance } from './geo.js';
+import { TftScreen } from './tft.js';
 
 const $ = id => document.getElementById(id);
 const fmtTime = d => d.toLocaleTimeString('en-GB', { hour12: false });
@@ -17,6 +18,14 @@ const app = {
   led: { base: null, transient: null, timer: 0 },
   trail: [], picked: null, keyed: '',
 };
+
+const tft = new TftScreen($('tft'));
+const tftOn = $('tft-on');
+tftOn.checked = localStorage.getItem('htc-tft') !== '0';
+const showTft = () => { $('tft').classList.toggle('hidden', !tftOn.checked); localStorage.setItem('htc-tft', tftOn.checked ? '1' : '0'); };
+tftOn.addEventListener('change', showTft); showTft();
+let stopping = false;
+const refreshTft = () => { if (tftOn.checked) tft.update({ engine: app.engine, now: app.simNow, stopping }); };
 
 const intSign = new LedSign($('int-sign'), { cols: 160, rows: 16, pitch: 6 });
 // Front sign: Hanover G4 standard-resolution 160x19 amber, LED pitch
@@ -78,6 +87,7 @@ $('pick-htc').addEventListener('change', async e => {
     log(`Loaded HTC folder: ${Object.keys(cues.cues).length} cues, ${Object.keys(presentation.scripts).length} scripts`);
     resetRun();
     tickEngine({ lat: NaN, lon: NaN, door: false, code: '' }); // idle screen
+    refreshTft();
   } catch (err) {
     console.error(err);
     $('status').textContent = err.message;
@@ -183,6 +193,7 @@ function handleEvents(events) {
     }
   }
   showController();
+  refreshTft();
 }
 
 // Clock tokens on the LED (idle screen) need refreshing.
@@ -192,11 +203,22 @@ setInterval(() => {
 }, 1000);
 
 function tickEngine(sample) {
+  if (sample.door) stopping = false;
   const evs = app.engine.tick(sample);
   handleEvents(evs);
 }
 
 // ---------- journey panel and route ----------
+// What this stop announces before arrival, from its cue list.
+function announceStyle(node) {
+  const cues = app.htc?.cues.cues || {};
+  const c = node.cues.map(n => cues[n]).find(c => c?.kind === 'approaching');
+  if (!c) return 'no approach announcement';
+  const t = c.args.StopType || '';
+  const style = /Boats/i.test(t) ? 'Boats' : /Approaching/.test(t) ? 'Now approaching' : 'Next stop';
+  return `${style} at ${c.radius} m`;
+}
+
 function renderStops() {
   const eng = app.engine;
   const j = eng?.journey || app.picked;
@@ -210,7 +232,7 @@ function renderStops() {
     const p = n.point;
     li.innerHTML = `<span class="seq">${i + 1}</span><span></span><span class="type"></span>`;
     li.children[1].textContent = [p.NewLocality, p.StopNameLang1 || p.Name].filter(Boolean).join(', ');
-    li.children[2].textContent = `${n.stopType === 'Stop' ? '' : n.stopType + ' · '}${n.radius} m`;
+    li.children[2].textContent = [n.stopType === 'Stop' ? '' : n.stopType, announceStyle(n)].filter(Boolean).join(' · ');
     if (eng.journey === j) {
       if (i < eng.index) li.className = 'done';
       if (i === eng.index) li.className = 'current';
@@ -301,6 +323,8 @@ $('door-btn').addEventListener('click', () => {
   $('door-btn').textContent = `Doors: ${s.doorOverride === null ? 'auto' : s.doorOverride ? 'held open' : 'held shut'}`;
 });
 
+$('bell-btn').addEventListener('click', () => { stopping = true; log('Bell pressed'); refreshTft(); });
+
 $('pick-logs').addEventListener('change', async e => {
   const files = [...e.target.files];
   if (!files.length) return;
@@ -343,6 +367,7 @@ function start() {
   $('play-pause').disabled = false;
   $('play-pause').textContent = 'Pause';
   $('door-btn').disabled = !(app.source instanceof SimDrive);
+  $('bell-btn').disabled = !(app.source instanceof SimDrive);
 }
 
 $('play-pause').addEventListener('click', () => {
@@ -391,5 +416,5 @@ setInterval(() => {
   }
   $('sim-clock').textContent = fmtTime(app.simNow);
   const now = performance.now();
-  if (now - lastDraw > 250) { lastDraw = now; drawRoute(); }
+  if (now - lastDraw > 250) { lastDraw = now; drawRoute(); refreshTft(); }
 }, 100);
