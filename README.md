@@ -58,6 +58,11 @@ logs; the rest are one-row timing lag):
 
     node tests/check-logs.mjs /path/to/htc/database /path/to/datalog/*.csv
 
+## Publishing changes
+
+Run `python3 tools/stamp.py` before committing. It stamps `index.html` with a hash of the
+scripts and styles so a browser never mixes cached old files with new ones.
+
 ## Layout
 
 | File | Role |

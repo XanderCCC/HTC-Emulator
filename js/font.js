@@ -123,3 +123,23 @@ export function textBitmap(text, sx = 1, sy = 1) {
   }
   return { w, h, bits };
 }
+
+// Double-size text smoothed with the Scale2x (EPX) rule, so diagonals and
+// curves step by one dot instead of two. Used for tall one-line pages.
+export function textBitmap2x(text) {
+  const src = textBitmap(text, 1, 1);
+  const { w, h, bits } = src;
+  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : bits[y * w + x]);
+  const W = w * 2, H = h * 2, out = new Uint8Array(W * H);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const P = at(x, y), A = at(x, y - 1), B = at(x + 1, y), C = at(x - 1, y), D = at(x, y + 1);
+    let e0 = P, e1 = P, e2 = P, e3 = P;
+    if (C === A && C !== D && A !== B) e0 = A;
+    if (A === B && A !== C && B !== D) e1 = B;
+    if (D === C && D !== B && C !== A) e2 = C;
+    if (B === D && B !== A && D !== C) e3 = D;
+    out[(2 * y) * W + 2 * x] = e0; out[(2 * y) * W + 2 * x + 1] = e1;
+    out[(2 * y + 1) * W + 2 * x] = e2; out[(2 * y + 1) * W + 2 * x + 1] = e3;
+  }
+  return { w: W, h: H, bits: out };
+}

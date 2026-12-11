@@ -96,7 +96,7 @@ export class TftScreen {
       if (prev) metres += distance(prev.lat, prev.lon, n.point.lat, n.point.lon);
       prev = n.point;
       const mins = Math.round(metres / mps / 60);
-      const eta = i === start && here ? 'Now' : mins < 1 ? 'Due' : `${mins} min`;
+      const eta = !pos ? '' : i === start && here ? 'Now' : mins < 1 ? 'Due' : `${mins} min`;
       items.push(`<li class="${i === start ? 'first' : ''} ${n.stopType === 'EndTerminus' ? 'end' : ''}">
         <span class="dot"></span><span class="name">${esc(stopName(n.point))}</span><span class="eta">${eta}</span></li>`);
     }

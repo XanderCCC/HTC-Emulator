@@ -2,7 +2,7 @@
 // font (js/font.js). The HTC only sends text to the sign; the sign draws it,
 // so matrix size is a property of the sign and is set in the UI.
 
-import { textBitmap, GLYPH_ROWS } from './font.js';
+import { textBitmap, textBitmap2x, GLYPH_ROWS } from './font.js';
 
 const COLOURS = {
   amber: ['#ffb31a', '#2a1c05'],
@@ -35,7 +35,7 @@ export class LedSign {
     const key = `${sx}|${sy}|${text}`;
     if (!this.cache.has(key)) {
       if (this.cache.size > 400) this.cache.clear();
-      this.cache.set(key, textBitmap(text, sx, sy));
+      this.cache.set(key, sx === 2 && sy === 2 ? textBitmap2x(text) : textBitmap(text, sx, sy));
     }
     return this.cache.get(key);
   }
@@ -65,7 +65,7 @@ export class LedSign {
   // Lay out one line into the frame buffer, scrolling it if it is too wide.
   blit(frame, text, top, sy, elapsed) {
     if (!text) return 0;
-    const bm = this.bitmap(text, sy);
+    const bm = this.bitmap(text, sy, sy);
     let x0;
     let scrollTime = 0;
     if (bm.w <= this.cols) x0 = Math.floor((this.cols - bm.w) / 2);
@@ -155,7 +155,7 @@ export class DestinationSign extends LedSign {
     }
     if (this.dest) {
       const avail = this.cols - left;
-      const one = this.bitmap(this.dest, tall);
+      const one = this.bitmap(this.dest, tall, tall);
       const mid = bm => Math.floor((this.rows - bm.h) / 2);
       if (one.w <= avail) this.put(frame, one, left + Math.floor((avail - one.w) / 2), mid(one));
       else {
