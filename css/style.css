@@ -147,3 +147,5 @@ input.dim { width: 4.5em; }
 .tft.theme-sc .tft-strap { color: var(--sun); }
 .tft-settings { gap: 8px; }
 .tft-settings input[type=text] { width: 12em; }
+
+.tft-canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; background: #000; border: 8px solid #050505; border-radius: 6px; }

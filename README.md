@@ -73,7 +73,8 @@ scripts and styles so a browser never mixes cached old files with new ones.
 | `js/engine.js` | Stop tracking and cue triggering |
 | `js/presenter.js` | Template expansion, LED pages, audio playlist |
 | `js/led.js`, `js/font.js` | Dot-matrix interior and destination signs, original LED font |
-| `js/tft.js` | Interior TFT next-stop screen (switch on or off in the page) |
+| `js/tft.js` | Interior TFT passenger screen (switch on or off in the page) |
+| `js/tfttemplate.js` | Renders the card's own TFT content: Template Editor `.template` pages, boot screens, test pattern |
 | `js/sources.js`, `js/triplog.js` | Simulated drive and trip-log replay |
 | `vendor/sqljs` | [sql.js](https://github.com/sql-js/sql.js) 1.13.0 (MIT) |
 

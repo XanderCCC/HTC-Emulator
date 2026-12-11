@@ -7,6 +7,7 @@ import { SimDrive, LogReplay } from './sources.js';
 import { parseTripLog, mergeLogs } from './triplog.js';
 import { distance } from './geo.js';
 import { TftScreen } from './tft.js';
+import { TemplateRenderer } from './tfttemplate.js';
 
 const $ = id => document.getElementById(id);
 const fmtTime = d => d.toLocaleTimeString('en-GB', { hour12: false });
@@ -20,9 +21,15 @@ const app = {
 };
 
 const tft = new TftScreen($('tft'));
+const tftPage = { mode: 'passenger', template: null, renderer: null, timer: 0 };
 const tftOn = $('tft-on');
 tftOn.checked = localStorage.getItem('htc-tft') !== '0';
-const showTft = () => { $('tft').classList.toggle('hidden', !tftOn.checked); localStorage.setItem('htc-tft', tftOn.checked ? '1' : '0'); };
+const showTft = () => {
+  const canvasMode = tftPage.mode !== 'passenger';
+  $('tft').classList.toggle('hidden', !tftOn.checked || canvasMode);
+  $('tft-canvas').classList.toggle('hidden', !tftOn.checked || !canvasMode);
+  localStorage.setItem('htc-tft', tftOn.checked ? '1' : '0');
+};
 tftOn.addEventListener('change', showTft); showTft();
 // Theme, strapline and logo stay in this browser only; the logo is never uploaded or committed.
 const tftStyle = JSON.parse(localStorage.getItem('htc-tft-style') || '{}');
@@ -42,7 +49,73 @@ $('tft-logo-clear').addEventListener('click', () => { tftStyle.logo = ''; applyT
 tftStyle.theme ||= 'sc';
 tft.setStyle(tftStyle);
 let stopping = false;
-const refreshTft = () => { if (tftOn.checked) tft.update({ engine: app.engine, now: app.simNow, stopping }); };
+// TFT pages: the passenger screen (ours), or the card's own TFT content
+// (boot screens, test pattern, Template Editor pages) drawn on a 1280x720 canvas.
+const refreshTft = () => {
+  if (!tftOn.checked) return;
+  if (tftPage.mode === 'passenger') tft.update({ engine: app.engine, now: app.simNow, stopping });
+  else if (tftPage.template && tftPage.renderer) tftPage.renderer.render(tftPage.template, templateEnv());
+};
+
+function templateEnv() {
+  const eng = app.engine, s = app.lastSample || {};
+  const cur = eng?.current, next = eng?.nextNode, j = eng?.journey;
+  const symbols = {
+    GPSOK: eng?.pos ? '1' : '0', FIXTYPE: eng?.pos ? '3' : '1', SAT_COUNT: eng?.pos ? '9' : '0', HDOP: eng?.pos ? '0.9' : '',
+    LATITUDE: eng?.pos?.lat?.toFixed(6) ?? '', LONGITUDE: eng?.pos?.lon?.toFixed(6) ?? '', SPEED: s.speed ?? '',
+    DOORSTATE: eng?.door ? '1' : '0', INPUT1: eng?.door ? '1' : '0', INPUT2: '0', INPUT3: stopping ? '1' : '0',
+    INPUT4: '0', INPUT5: '0', INPUT6: '0', INPUT7: '0', INPUT8: '0', PTT: '0',
+    ERICCODE: eng?.code ?? '', ERIC_STATUS: '0', INTERNET_STATUS: '0',
+    LINE: j?.line ?? '', JOURNEY: j?.id ?? 'NONE', JOURNEY_ID: j?.label ?? '',
+    STOP: cur?.point.id ?? 'NONE', CURRENT_POINT_NAME: cur?.point.Name ?? '', CURRENT_NODE: cur?.point.PointIdentifier ?? 'NONE',
+    NEXT_STOP: next?.point.id ?? 'NONE', NEXT_NODE: next?.id ?? 'NONE', STOP_SEQ: cur ? String(cur.seq) : '',
+    TERMINUS_STOP: j?.nodes.at(-1)?.point.id ?? 'NONE',
+  };
+  const attrs = app.htc?.model.attrs;
+  const attr = (id, sym) => {
+    if (id === 'DISTRIBUTION') return app.htc?.meta[sym] ?? '';
+    return attrs?.get(id === 'STOP' ? symbols.STOP : id === 'NEXT_STOP' ? symbols.NEXT_STOP : id === 'JOURNEY' ? symbols.JOURNEY : id)?.[sym] ?? '';
+  };
+  return { symbols, attr, now: app.simNow };
+}
+
+async function setTftMode(mode) {
+  clearTimeout(tftPage.timer);
+  tftPage.mode = mode;
+  $('tft-mode').value = mode;
+  const canvasMode = mode !== 'passenger';
+  $('tft').classList.toggle('hidden', !tftOn.checked || canvasMode);
+  $('tft-canvas').classList.toggle('hidden', !tftOn.checked || !canvasMode);
+  if (!canvasMode) return refreshTft();
+  if (!app.htc) { log('Pick the HTC folder first', 'warn'); return setTftMode('passenger'); }
+  tftPage.renderer ??= new TemplateRenderer($('tft-canvas'), { lookup: app.htc.lookup });
+  tftPage.template = null;
+  const slideshow = async (files, ms, then) => {
+    for (let i = 0; i < files.length; i++) {
+      await new Promise(r => (tftPage.timer = setTimeout(r, i ? ms : 0)));
+      if (tftPage.mode !== mode) return;
+      await tftPage.renderer.showImage(files[i]);
+    }
+    tftPage.timer = setTimeout(() => tftPage.mode === mode && then && then(), ms);
+  };
+  if (mode === 'boot') slideshow(['_bootscreen1.jpg', '_bootscreen2.jpg'], 20000, () => setTftMode('passenger'));
+  else if (mode === 'test') slideshow(['_calib.png', '_white.png', '_black.png'], 10000, () => setTftMode('test'));
+  else if (mode === 'diag') {
+    const f = app.htc.lookup('media/_system_diagnostics.template');
+    if (!f) { log('No media/_system_diagnostics.template in the folder', 'warn'); return; }
+    tftPage.template = JSON.parse(await f.text());
+    refreshTft();
+  } else if (mode === 'file') $('tft-template-file').click();
+}
+
+$('tft-mode').addEventListener('change', e => setTftMode(e.target.value));
+$('tft-template-file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return setTftMode('passenger');
+  try { tftPage.template = JSON.parse(await f.text()); refreshTft(); log(`TFT template: ${f.name}`); }
+  catch (err) { log(`Could not read ${f.name}: ${err.message}`, 'warn'); }
+});
+setInterval(() => { if (tftPage.mode !== 'passenger' && tftPage.template) refreshTft(); }, 1000);
 
 const intSign = new LedSign($('int-sign'), { cols: 160, rows: 16, pitch: 6 });
 // Front sign: Hanover G4 standard-resolution 160x19 amber, LED pitch
@@ -109,7 +182,7 @@ $('pick-htc').addEventListener('change', async e => {
     log(`Loaded HTC folder: ${Object.keys(cues.cues).length} cues, ${Object.keys(presentation.scripts).length} scripts`);
     resetRun();
     tickEngine({ lat: NaN, lon: NaN, door: false, code: '' }); // idle screen
-    refreshTft();
+    setTftMode(app.htc.lookup('media/_bootscreen1.jpg') ? 'boot' : 'passenger'); // like the HTC's TftBoot
   } catch (err) {
     console.error(err);
     $('status').textContent = err.message;
@@ -208,6 +281,7 @@ function handleEvents(events) {
     }
     const label = e.cue && e.args?.Range ? `${e.event} ${e.args.Range} m` : e.event;
     log(`${label}${said.filter(Boolean).length ? ' · 🔊 ' + said.filter(Boolean).join(' | ') : ''}`);
+    if ((e.event === 'EnterNewJourney' || e.event === 'JourneySelected') && tftPage.mode === 'boot') setTftMode('passenger');
     if (e.event === 'EnterNewJourney' || e.event === 'JourneySelected') {
       destSign.set(e.journey.line, e.journey.name);
       $('journey-title').textContent = `${e.journey.line} to ${e.journey.name}`;
@@ -225,6 +299,7 @@ setInterval(() => {
 }, 1000);
 
 function tickEngine(sample) {
+  app.lastSample = sample;
   if (sample.door) stopping = false;
   const evs = app.engine.tick(sample);
   handleEvents(evs);

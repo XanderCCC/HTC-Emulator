@@ -38,7 +38,7 @@ export async function loadHtc(index, progress = () => {}) {
   progress('Reading journeys and stops…');
   const model = buildModel(query);
   const meta = {};
-  for (const [sym, val] of query("SELECT SYMBOL, VALUE FROM attributes WHERE SYMBOL IN ('HC_VERSION','CREATED','SYSTEM_NAME','SYSTEM_TYPE_NAME','RELEASE_TYPE')")) meta[sym] = val;
+  for (const [sym, val] of query("SELECT SYMBOL, VALUE FROM attributes WHERE ID = (SELECT ID FROM attributes WHERE SYMBOL = 'HC_VERSION' LIMIT 1)")) meta[sym] = val;
   db.close();
 
   progress('Reading presentation logic…');
