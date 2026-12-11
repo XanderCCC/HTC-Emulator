@@ -12,12 +12,13 @@ const COLOURS = {
 };
 
 export class LedSign {
-  constructor(canvas, { cols = 160, rows = 16, pitch = 5, colour = 'amber' } = {}) {
+  constructor(canvas, { cols = 160, rows = 16, pitch = 5, aspect = 1, colour = 'amber' } = {}) {
     this.canvas = canvas;
     this.cols = cols; this.rows = rows; this.pitch = pitch;
+    this.pitchY = pitch * aspect; // vertical LED spacing (some signs are not square)
     this.setColour(colour);
     this.canvas.width = cols * pitch;
-    this.canvas.height = rows * pitch;
+    this.canvas.height = Math.round(rows * this.pitchY);
     this.ctx = canvas.getContext('2d');
     this.cache = new Map();
     this.pages = [];
@@ -42,7 +43,7 @@ export class LedSign {
   resize(cols, rows) {
     this.cols = cols; this.rows = rows;
     this.canvas.width = cols * this.pitch;
-    this.canvas.height = rows * this.pitch;
+    this.canvas.height = Math.round(rows * this.pitchY);
   }
 
   // pages: [{ twoLine, lines: [..] }]; optional `hold` ms per page.
@@ -107,18 +108,18 @@ export class LedSign {
   }
 
   paint(frame) {
-    const { ctx, pitch, cols, rows } = this;
+    const { ctx, pitch, pitchY, cols, rows } = this;
     ctx.fillStyle = '#080706';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    const r = pitch * 0.38;
+    const rx = pitch * 0.38, ry = pitchY * 0.38;
     for (const on of [0, 1]) {
       ctx.fillStyle = on ? this.on : this.off;
       ctx.beginPath();
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         if (frame[y * cols + x] !== on) continue;
-        const cx = x * pitch + pitch / 2, cy = y * pitch + pitch / 2;
-        ctx.moveTo(cx + r, cy);
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        const cx = x * pitch + pitch / 2, cy = y * pitchY + pitchY / 2;
+        ctx.moveTo(cx + rx, cy);
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       }
       ctx.fill();
     }
@@ -129,7 +130,7 @@ export class LedSign {
 // the right in one line, or two smaller lines when it will not fit.
 export class DestinationSign extends LedSign {
   constructor(canvas, opts = {}) {
-    super(canvas, { cols: 168, rows: 19, ...opts });
+    super(canvas, { cols: 160, rows: 19, ...opts });
     this.route = '';
     this.dest = '';
   }
