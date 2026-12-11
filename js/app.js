@@ -86,16 +86,38 @@ const refreshTft = async () => {
   tftRenderer().render(tftPage.template, templateEnv());
 };
 
+// Footer notices, shown in turn with the journey's "Calling at" line.
+const NOTICES = [
+  'Press the bell once, in good time before your stop',
+  'Contactless accepted: tap your card or phone',
+  'Please keep the wheelchair space clear',
+  'CCTV is in operation on this bus',
+];
+const ROUTE_ROWS = 6;
+
+// "Calling at Broadford, Sconser and Portree": the towns still to come.
+function callingAt(j, from) {
+  const towns = [];
+  for (const n of j.nodes.slice(from)) {
+    const t = n.point.NewLocality;
+    if (t && !towns.includes(t)) towns.push(t);
+  }
+  if (towns.length < 2) return '';
+  return `Calling at ${towns.slice(0, -1).join(', ')} and ${towns.at(-1)}`;
+}
+
 // Display-ready values for the passenger page (EMU_* symbols).
 function passengerSymbols(eng) {
   const j = eng?.journey, now = app.simNow;
   const name = p => p?.StopNameLang1 || p?.Name || '';
   const ann = tftPage.announce || {};
-  const out = { EMU_ANN_LABEL: ann.label || '', EMU_ANN_NAME: ann.name || '', EMU_ANN_SUB: ann.sub || '', EMU_HAS_JOURNEY: j ? '1' : '0', EMU_TO: j ? 'to' : '', EMU_DEST: j?.name ?? '', EMU_BANNER: '0',
+  const out = { EMU_ANN_LABEL: ann.label || '', EMU_ANN_NAME: ann.name || '', EMU_ANN_SUB: ann.sub || '', EMU_HAS_JOURNEY: j ? '1' : '0', EMU_TO: j ? 'to' : '', EMU_DEST: j?.name ?? '', EMU_BANNER: '0', EMU_STOP_NAME_HIGH: '', EMU_STOP_NAME_LOW: '',
     EMU_STRAP: tftStyle.strap || '', EMU_MORE: '', EMU_MORE_ON: '0' };
-  for (let i = 1; i <= 4; i++) Object.assign(out, { [`EMU_STOP${i}`]: '', [`EMU_ROW${i}`]: '0' });
+  const notice = list => { const m = list.filter(Boolean); out.EMU_MESSAGE = m[Math.floor(Date.now() / 10000) % m.length]; out.EMU_MESSAGE_ON = '1'; };
+  for (let i = 1; i <= ROUTE_ROWS; i++) Object.assign(out, { [`EMU_STOP${i}`]: '', [`EMU_ROW${i}`]: '0' });
   if (!j) {
-    return { ...out, EMU_LABEL: '', EMU_STOP_NAME: 'Welcome aboard',
+    notice(NOTICES);
+    return { ...out, EMU_STOP_NAME_HIGH: '', EMU_STOP_NAME_LOW: 'Welcome aboard', EMU_LABEL: '', EMU_STOP_NAME: 'Welcome aboard',
       EMU_LOCALITY: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) };
   }
   const cur = eng.current;
@@ -109,12 +131,14 @@ function passengerSymbols(eng) {
   });
   // Upcoming stops on the route line.
   const nodes = j.nodes, start = next ? nodes.indexOf(next) : nodes.length;
-  for (let k = 0; k < 4 && start + k < nodes.length; k++) {
+  notice([callingAt(j, start + 1), ...NOTICES]);
+  for (let k = 0; k < ROUTE_ROWS && start + k < nodes.length; k++) {
     out[`EMU_STOP${k + 1}`] = name(nodes[start + k].point);
     out[`EMU_ROW${k + 1}`] = '1';
   }
-  const more = nodes.length - start - 4;
-  if (more > 0) Object.assign(out, { EMU_MORE: `+ ${more} more stop${more > 1 ? 's' : ''} to ${j.name}`, EMU_MORE_ON: '1' });
+  const more = nodes.length - start - ROUTE_ROWS;
+  if (more > 0) Object.assign(out, { EMU_MORE: `+ ${more} more stop${more > 1 ? 's' : ''}`, EMU_MORE_ON: '1' });
+  out[out.EMU_LOCALITY ? 'EMU_STOP_NAME_LOW' : 'EMU_STOP_NAME_HIGH'] = out.EMU_STOP_NAME;
   return out;
 }
 

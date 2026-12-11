@@ -14,18 +14,46 @@
      "BANNER_BG": [
       "#00000000",
       "#F9AE00FF",
-      "#F9AE00FF",
-      "#F9AE00FF"
+      "#0079C1FF",
+      "#0079C1FF"
+     ],
+     "BANNER_FG": [
+      "#00000000",
+      "#16233BFF",
+      "#FFFFFFFF",
+      "#FFFFFFFF"
      ],
      "BANNER_TEXT": [
       "",
-      "Bus stopping",
-      "This bus terminates at the next stop",
+      "BUS STOPPING",
+      "Terminates at the next stop",
       "This bus terminates here"
+     ],
+     "ICON_BG": [
+      "#00000000",
+      "#16233BFF",
+      "#16233BFF",
+      "#16233BFF"
+     ],
+     "BELL": [
+      "#00000000",
+      "#F9AE00FF",
+      "#00000000",
+      "#00000000"
+     ],
+     "END": [
+      "#00000000",
+      "#00000000",
+      "#FFFFFFFF",
+      "#FFFFFFFF"
      ],
      "LINE": [
       "#00000000",
       "#009879FF"
+     ],
+     "LINE_MORE": [
+      "#00000000",
+      "#00987980"
      ],
      "DOT": [
       "#00000000",
@@ -38,6 +66,14 @@
      "DOT_HOLE": [
       "#00000000",
       "#16233BFF"
+     ],
+     "INFO": [
+      "#00000000",
+      "#5CB8ECFF"
+     ],
+     "INFO_I": [
+      "",
+      "i"
      ]
     },
     "Contents": [
@@ -82,9 +118,9 @@
      {
       "Bounds": [
        40,
-       28,
-       150,
-       72,
+       24,
+       160,
+       80,
        0,
        0
       ],
@@ -101,16 +137,16 @@
      {
       "Bounds": [
        40,
-       28,
-       150,
-       72,
+       24,
+       160,
+       80,
        0,
        0
       ],
       "Contents": [
        "$(SYMBOL.LINE)",
        "NunitoSans@900",
-       52
+       56
       ],
       "Display": [
        "#FFFFFFFF",
@@ -123,17 +159,17 @@
      },
      {
       "Bounds": [
-       214,
-       28,
-       60,
-       72,
+       222,
+       24,
+       50,
+       80,
        0,
        0
       ],
       "Contents": [
        "$(SYMBOL.EMU_TO)",
        "NunitoSans@400",
-       38
+       36
       ],
       "Display": [
        "#FFFFFFB0",
@@ -146,10 +182,10 @@
      },
      {
       "Bounds": [
-       262,
-       28,
-       760,
-       72,
+       270,
+       24,
+       700,
+       80,
        0,
        0
       ],
@@ -169,17 +205,17 @@
      },
      {
       "Bounds": [
-       1040,
-       28,
-       200,
-       72,
+       990,
+       16,
+       250,
+       96,
        0,
        0
       ],
       "Contents": [
        "$(SYSTEM.TIME.LOCAL:%H:%M)",
-       "NunitoSans@800",
-       46
+       "NunitoSans@900",
+       76
       ],
       "Display": [
        "#FFFFFFFF",
@@ -250,9 +286,9 @@
      {
       "Bounds": [
        48,
-       178,
+       172,
        660,
-       48,
+       44,
        0,
        0
       ],
@@ -273,39 +309,16 @@
      {
       "Bounds": [
        48,
-       228,
+       216,
        660,
-       100,
-       0,
-       0
-      ],
-      "Contents": [
-       "$(SYMBOL.EMU_STOP_NAME)",
-       "NunitoSans@900",
-       76
-      ],
-      "Display": [
-       "#FFFFFFFF",
-       0,
-       "#00000000"
-      ],
-      "HAlign": 0,
-      "VAlign": 1,
-      "RenderType": 1
-     },
-     {
-      "Bounds": [
-       48,
-       330,
-       660,
-       44,
+       40,
        0,
        0
       ],
       "Contents": [
        "$(SYMBOL.EMU_LOCALITY)",
-       "NunitoSans@400",
-       32
+       "NunitoSans@500",
+       30
       ],
       "Display": [
        "#FFFFFFCC",
@@ -319,9 +332,55 @@
      {
       "Bounds": [
        48,
-       400,
-       560,
-       60,
+       216,
+       660,
+       180,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP_NAME_HIGH)",
+       "NunitoSans@900",
+       76
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 0,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       48,
+       264,
+       660,
+       180,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP_NAME_LOW)",
+       "NunitoSans@900",
+       76
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 0,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       88,
+       472,
+       540,
+       80,
        0,
        0
       ],
@@ -337,20 +396,191 @@
      },
      {
       "Bounds": [
-       66,
-       400,
-       540,
+       48,
+       472,
+       80,
+       80,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.BANNER_BG[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       588,
+       472,
+       80,
+       80,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.BANNER_BG[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       58,
+       482,
+       60,
        60,
        0,
        0
       ],
       "Contents": [
-       "$(CONTEXT.BANNER_TEXT[SYMBOL.EMU_BANNER])",
-       "NunitoSans@800",
-       30
+       5
       ],
       "Display": [
-       "#16233BFF",
+       "$(CONTEXT.ICON_BG[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       75,
+       494,
+       26,
+       26,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.BELL[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       75,
+       507,
+       26,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.BELL[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       70,
+       518,
+       36,
+       5,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.BELL[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       83,
+       522,
+       10,
+       10,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.BELL[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       85,
+       490,
+       6,
+       6,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.BELL[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       77,
+       501,
+       22,
+       22,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.END[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       136,
+       472,
+       502,
+       80,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(CONTEXT.BANNER_TEXT[SYMBOL.EMU_BANNER])",
+       "NunitoSans@900",
+       34
+      ],
+      "Display": [
+       "$(CONTEXT.BANNER_FG[SYMBOL.EMU_BANNER])",
        0,
        "#00000000"
       ],
@@ -361,9 +591,9 @@
      {
       "Bounds": [
        778,
-       202,
+       194,
        8,
-       65,
+       70,
        0,
        0
       ],
@@ -380,9 +610,9 @@
      {
       "Bounds": [
        778,
-       267,
+       264,
        8,
-       65,
+       70,
        0,
        0
       ],
@@ -399,9 +629,9 @@
      {
       "Bounds": [
        778,
-       332,
+       334,
        8,
-       65,
+       70,
        0,
        0
       ],
@@ -418,7 +648,45 @@
      {
       "Bounds": [
        778,
-       397,
+       404,
+       8,
+       70,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.LINE[SYMBOL.EMU_ROW5])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       778,
+       474,
+       8,
+       70,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.LINE[SYMBOL.EMU_ROW6])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       778,
+       544,
        8,
        60,
        0,
@@ -428,7 +696,7 @@
        0
       ],
       "Display": [
-       "$(CONTEXT.LINE[SYMBOL.EMU_MORE_ON])",
+       "$(CONTEXT.LINE_MORE[SYMBOL.EMU_MORE_ON])",
        0,
        "#FFFFFFFF"
       ],
@@ -436,10 +704,10 @@
      },
      {
       "Bounds": [
-       770,
-       190,
-       24,
-       24,
+       769,
+       181,
+       26,
+       26,
        0,
        0
       ],
@@ -455,10 +723,10 @@
      },
      {
       "Bounds": [
-       816,
-       178,
-       424,
-       48,
+       820,
+       166,
+       420,
+       56,
        0,
        0
       ],
@@ -478,10 +746,10 @@
      },
      {
       "Bounds": [
-       770,
-       255,
-       24,
-       24,
+       769,
+       251,
+       26,
+       26,
        0,
        0
       ],
@@ -498,7 +766,7 @@
      {
       "Bounds": [
        776,
-       261,
+       258,
        12,
        12,
        0,
@@ -516,16 +784,16 @@
      },
      {
       "Bounds": [
-       816,
-       243,
-       424,
-       48,
+       820,
+       236,
+       420,
+       56,
        0,
        0
       ],
       "Contents": [
        "$(SYMBOL.EMU_STOP2)",
-       "NunitoSans@500",
+       "NunitoSans@600",
        30
       ],
       "Display": [
@@ -539,10 +807,10 @@
      },
      {
       "Bounds": [
-       770,
-       320,
-       24,
-       24,
+       769,
+       321,
+       26,
+       26,
        0,
        0
       ],
@@ -559,7 +827,7 @@
      {
       "Bounds": [
        776,
-       326,
+       328,
        12,
        12,
        0,
@@ -577,16 +845,16 @@
      },
      {
       "Bounds": [
-       816,
-       308,
-       424,
-       48,
+       820,
+       306,
+       420,
+       56,
        0,
        0
       ],
       "Contents": [
        "$(SYMBOL.EMU_STOP3)",
-       "NunitoSans@500",
+       "NunitoSans@600",
        30
       ],
       "Display": [
@@ -600,10 +868,10 @@
      },
      {
       "Bounds": [
-       770,
-       385,
-       24,
-       24,
+       769,
+       391,
+       26,
+       26,
        0,
        0
       ],
@@ -620,7 +888,7 @@
      {
       "Bounds": [
        776,
-       391,
+       398,
        12,
        12,
        0,
@@ -638,16 +906,16 @@
      },
      {
       "Bounds": [
-       816,
-       373,
-       424,
-       48,
+       820,
+       376,
+       420,
+       56,
        0,
        0
       ],
       "Contents": [
        "$(SYMBOL.EMU_STOP4)",
-       "NunitoSans@500",
+       "NunitoSans@600",
        30
       ],
       "Display": [
@@ -661,9 +929,131 @@
      },
      {
       "Bounds": [
-       816,
-       434,
-       424,
+       769,
+       461,
+       26,
+       26,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT[SYMBOL.EMU_ROW5])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       776,
+       468,
+       12,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT_HOLE[SYMBOL.EMU_ROW5])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       820,
+       446,
+       420,
+       56,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP5)",
+       "NunitoSans@600",
+       30
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       769,
+       531,
+       26,
+       26,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT[SYMBOL.EMU_ROW6])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       776,
+       538,
+       12,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT_HOLE[SYMBOL.EMU_ROW6])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       820,
+       516,
+       420,
+       56,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP6)",
+       "NunitoSans@600",
+       30
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       820,
+       584,
+       420,
        40,
        0,
        0
@@ -675,6 +1065,90 @@
       ],
       "Display": [
        "#FFFFFFB0",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       0,
+       640,
+       1280,
+       80,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#101A2DFF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       48,
+       664,
+       32,
+       32,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.INFO[SYMBOL.EMU_MESSAGE_ON])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       48,
+       664,
+       32,
+       32,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(CONTEXT.INFO_I[SYMBOL.EMU_MESSAGE_ON])",
+       "NunitoSans@900",
+       24
+      ],
+      "Display": [
+       "#16233BFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 1,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       96,
+       644,
+       640,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_MESSAGE)",
+       "NunitoSans@600",
+       28
+      ],
+      "Display": [
+       "#FFFFFFE6",
        0,
        "#00000000"
       ],

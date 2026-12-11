@@ -11,7 +11,7 @@
 //   RenderType 256 image  Contents: [mediaFile]
 // Emulator additions: fonts named "NunitoSans@<weight>" load from
 // vendor/fonts; the image "operator-logo" is the logo picked in the page;
-// text too wide for its box is shrunk to fit.
+// text never clips: it wraps, then shrinks, to fit its box (fitText).
 //   Text and colours may hold $(SYMBOL.X), $(ATTRIBUTE.ID.SYMBOL),
 //   $(SYSTEM.TIME.LOCAL:fmt), $(SYSTEM.TIME.UTC:fmt), $(CONTEXT.X) and
 //   $(CONTEXT.LIST[CONTEXT.INDEX]).
@@ -19,6 +19,56 @@
 const pad = n => String(n).padStart(2, '0');
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// Emulator addition: text never clips. It keeps its size if it fits, else
+// shrinks up to 20% to stay on one line, else wraps onto more lines (when the box is tall enough), else shrinks, down to
+// 55%; past that the last line ends in an ellipsis.
+const LINE_GAP = 1.12;
+export function fitText(g, text, fontSpec, base, w, h) {
+  const words = text.split(/\s+/);
+  const greedy = width => {
+    const lines = [];
+    for (const word of words) {
+      const last = lines.length ? `${lines.at(-1)} ${word}` : word;
+      if (lines.length && g.measureText(last).width <= width) lines[lines.length - 1] = last;
+      else lines.push(word);
+    }
+    return lines;
+  };
+  // Balanced lines: the narrowest width that still needs no more lines,
+  // so a long name doesn't leave one word on its own.
+  const wrap = () => {
+    let best = greedy(w);
+    for (let width = w * 0.95; best.length > 1 && width > w * 0.4; width -= w * 0.05) {
+      const lines = greedy(width);
+      if (lines.length > best.length) break;
+      best = lines;
+    }
+    return best;
+  };
+  const min = Math.ceil(base * 0.55);
+  // A little smaller on one line reads better than a short second line.
+  for (let size = base; size >= Math.ceil(base * 0.8); size--) {
+    g.font = fontSpec.replace('SIZE', `${size}px`);
+    if (g.measureText(text).width <= w) return { size, lines: [text] };
+  }
+  for (let size = base; size >= min; size--) {
+    g.font = fontSpec.replace('SIZE', `${size}px`);
+    const room = Math.max(1, Math.floor((h - size) / (size * LINE_GAP)) + 1);
+    if (g.measureText(text).width <= w) return { size, lines: [text] };
+    const lines = wrap();
+    if (lines.length <= room && lines.every(l => g.measureText(l).width <= w)) return { size, lines };
+  }
+  g.font = fontSpec.replace('SIZE', `${min}px`);
+  const room = Math.max(1, Math.floor((h - min) / (min * LINE_GAP)) + 1);
+  const lines = wrap().slice(0, room);
+  let last = lines.at(-1);
+  if (lines.length < wrap().length || g.measureText(last).width > w) {
+    while (last && g.measureText(`${last}…`).width > w) last = last.slice(0, -1);
+    lines[lines.length - 1] = `${last.trimEnd()}…`;
+  }
+  return { size: min, lines };
+}
 
 function strftime(fmt, d, utc) {
   const g = utc
@@ -148,21 +198,21 @@ export class TemplateRenderer {
         const text = resolve(String(c[0] ?? ''), env, context);
         if (!text) break;
         const fontSpec = await this.font(String(c[1] || ''));
-        let size = Number(c[2]) || 24;
+        const { size, lines } = fitText(g, text, fontSpec, Number(c[2]) || 24, w || 1280 - x, h || 720 - y);
         g.font = fontSpec.replace('SIZE', `${size}px`);
-        let tw = g.measureText(text).width;
-        if (w && tw > w) { // shrink to fit, down to 60%
-          size = Math.max(Math.floor(size * 0.6), Math.floor(size * w / tw));
-          g.font = fontSpec.replace('SIZE', `${size}px`);
-          tw = g.measureText(text).width;
-        }
         g.fillStyle = colour(fill);
-        g.textBaseline = 'top';
-        const tx = el.HAlign === 1 ? x + (w - tw) / 2 : el.HAlign === 2 ? x + w - tw : x;
-        const ty = el.VAlign === 1 ? y + (h - size) / 2 : el.VAlign === 2 ? y + h - size : y;
-        g.save(); g.beginPath(); g.rect(x, y, w || 1280, h || 720); g.clip();
-        g.fillText(text, tx, ty);
-        g.restore();
+        g.textBaseline = 'alphabetic';
+        const m = g.measureText('Hg'), cap = g.measureText('H').actualBoundingBoxAscent;
+        const gap = Math.round(size * LINE_GAP), span = (lines.length - 1) * gap;
+        // Baseline of the first line: top/bottom use the font's ascent/descent,
+        // centre puts the middle of the capitals on the box's centre line.
+        const base = el.VAlign === 1 ? y + h / 2 - span / 2 + cap / 2
+          : el.VAlign === 2 ? y + h - span - m.fontBoundingBoxDescent : y + m.fontBoundingBoxAscent;
+        lines.forEach((line, i) => {
+          const tw = g.measureText(line).width;
+          const tx = el.HAlign === 1 ? x + (w - tw) / 2 : el.HAlign === 2 ? x + w - tw : x;
+          g.fillText(line, Math.round(tx), Math.round(base + i * gap));
+        });
         break;
       }
       case 16: { // shape
