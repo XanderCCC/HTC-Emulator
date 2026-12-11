@@ -1,0 +1,731 @@
+{
+ "Meta": {
+  "Info": "HTC Emulator passenger page, written by hand in the Template Editor format.",
+  "Designer File": "passenger-sc-1280x720"
+ },
+ "Page": {
+  "Contents": [
+   {
+    "Context": {
+     "BADGE": [
+      "#00000000",
+      "#0079C1FF"
+     ],
+     "BANNER_BG": [
+      "#00000000",
+      "#F9AE00FF",
+      "#F9AE00FF",
+      "#F9AE00FF"
+     ],
+     "BANNER_TEXT": [
+      "",
+      "Bus stopping",
+      "This bus terminates at the next stop",
+      "This bus terminates here"
+     ],
+     "LINE": [
+      "#00000000",
+      "#009879FF"
+     ],
+     "DOT": [
+      "#00000000",
+      "#009879FF"
+     ],
+     "DOT_FIRST": [
+      "#00000000",
+      "#F9AE00FF"
+     ],
+     "DOT_HOLE": [
+      "#00000000",
+      "#16233BFF"
+     ]
+    },
+    "Contents": [
+     {
+      "Bounds": [
+       0,
+       0,
+       1280,
+       720,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#16233BFF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       0,
+       0,
+       1280,
+       128,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#101A2DFF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       40,
+       28,
+       150,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.BADGE[SYMBOL.EMU_HAS_JOURNEY])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       40,
+       28,
+       150,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.LINE)",
+       "NunitoSans@900",
+       52
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 1,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       214,
+       28,
+       60,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_TO)",
+       "NunitoSans@400",
+       38
+      ],
+      "Display": [
+       "#FFFFFFB0",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       262,
+       28,
+       760,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_DEST)",
+       "NunitoSans@800",
+       46
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       1040,
+       28,
+       200,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYSTEM.TIME.LOCAL:%H:%M)",
+       "NunitoSans@800",
+       46
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 2,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       0,
+       128,
+       768,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#0079C1FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       768,
+       128,
+       256,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#009879FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       1024,
+       128,
+       256,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       48,
+       178,
+       660,
+       48,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_LABEL)",
+       "NunitoSans@800",
+       36
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       48,
+       228,
+       660,
+       100,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP_NAME)",
+       "NunitoSans@900",
+       76
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       48,
+       330,
+       660,
+       44,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_LOCALITY)",
+       "NunitoSans@400",
+       32
+      ],
+      "Display": [
+       "#FFFFFFCC",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       48,
+       400,
+       560,
+       60,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.BANNER_BG[SYMBOL.EMU_BANNER])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       66,
+       400,
+       540,
+       60,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(CONTEXT.BANNER_TEXT[SYMBOL.EMU_BANNER])",
+       "NunitoSans@800",
+       30
+      ],
+      "Display": [
+       "#16233BFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       778,
+       202,
+       8,
+       65,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.LINE[SYMBOL.EMU_ROW2])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       778,
+       267,
+       8,
+       65,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.LINE[SYMBOL.EMU_ROW3])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       778,
+       332,
+       8,
+       65,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.LINE[SYMBOL.EMU_ROW4])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       778,
+       397,
+       8,
+       60,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.LINE[SYMBOL.EMU_MORE_ON])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       770,
+       190,
+       24,
+       24,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT_FIRST[SYMBOL.EMU_ROW1])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       816,
+       178,
+       424,
+       48,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP1)",
+       "NunitoSans@800",
+       34
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       770,
+       255,
+       24,
+       24,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT[SYMBOL.EMU_ROW2])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       776,
+       261,
+       12,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT_HOLE[SYMBOL.EMU_ROW2])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       816,
+       243,
+       424,
+       48,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP2)",
+       "NunitoSans@500",
+       30
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       770,
+       320,
+       24,
+       24,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT[SYMBOL.EMU_ROW3])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       776,
+       326,
+       12,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT_HOLE[SYMBOL.EMU_ROW3])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       816,
+       308,
+       424,
+       48,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP3)",
+       "NunitoSans@500",
+       30
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       770,
+       385,
+       24,
+       24,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT[SYMBOL.EMU_ROW4])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       776,
+       391,
+       12,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       5
+      ],
+      "Display": [
+       "$(CONTEXT.DOT_HOLE[SYMBOL.EMU_ROW4])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       816,
+       373,
+       424,
+       48,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STOP4)",
+       "NunitoSans@500",
+       30
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       816,
+       434,
+       424,
+       40,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_MORE)",
+       "NunitoSans@500",
+       24
+      ],
+      "Display": [
+       "#FFFFFFB0",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       760,
+       648,
+       300,
+       64,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STRAP)",
+       "NunitoSans@900",
+       28
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 2,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       1080,
+       650,
+       170,
+       60,
+       0,
+       0
+      ],
+      "Contents": [
+       "operator-logo"
+      ],
+      "Display": [
+       "#00000000",
+       0,
+       "#00000000"
+      ],
+      "RenderType": 256
+     }
+    ]
+   }
+  ]
+ }
+}

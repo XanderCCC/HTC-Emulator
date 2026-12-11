@@ -9,6 +9,9 @@
 //   RenderType 1   text   Contents: [text, fontFile, sizePx]
 //   RenderType 16  shape  Contents: [0 rectangle | 5 ellipse]
 //   RenderType 256 image  Contents: [mediaFile]
+// Emulator additions: fonts named "NunitoSans@<weight>" load from
+// vendor/fonts; the image "operator-logo" is the logo picked in the page;
+// text too wide for its box is shrunk to fit.
 //   Text and colours may hold $(SYMBOL.X), $(ATTRIBUTE.ID.SYMBOL),
 //   $(SYSTEM.TIME.LOCAL:fmt), $(SYSTEM.TIME.UTC:fmt), $(CONTEXT.X) and
 //   $(CONTEXT.LIST[CONTEXT.INDEX]).
@@ -68,24 +71,37 @@ export class TemplateRenderer {
     canvas.width = 1280; canvas.height = 720;
   }
 
+  // Returns a CSS font prefix like '800 "tpl-x", sans-serif' (size is added later).
   async font(file) {
     if (!this.fonts.has(file)) {
       this.fonts.set(file, (async () => {
+        const vendor = file.match(/^NunitoSans@(\d+)$/);
+        if (vendor) {
+          if (!this.nunito) {
+            this.nunito = new FontFace('tpl-nunito', 'url(vendor/fonts/NunitoSans-latin.woff2)', { weight: '200 1000' });
+            document.fonts.add(this.nunito);
+          }
+          await this.nunito.load();
+          return `${vendor[1]} SIZE "tpl-nunito", sans-serif`;
+        }
         const f = this.assets.lookup(`media/${file.toLowerCase()}`);
-        if (!f) return 'sans-serif';
+        if (!f) return 'SIZE sans-serif';
         const family = 'tpl-' + file.replace(/\W/g, '_');
         const face = new FontFace(family, await f.arrayBuffer());
         await face.load();
         document.fonts.add(face);
-        return `"${family}", sans-serif`;
-      })().catch(() => 'sans-serif'));
+        return `SIZE "${family}", sans-serif`;
+      })().catch(() => 'SIZE sans-serif'));
     }
     return this.fonts.get(file);
   }
 
+  setLogo(dataUrl) { this.logo = dataUrl || ''; this.images.delete('operator-logo'); }
+
   image(file) {
     if (!this.images.has(file)) {
       this.images.set(file, (async () => {
+        if (file === 'operator-logo') return this.logo ? await createImageBitmap(await (await fetch(this.logo)).blob()) : null;
         const f = this.assets.lookup(`media/${file.toLowerCase()}`);
         return f ? await createImageBitmap(f) : null;
       })().catch(() => null));
@@ -102,13 +118,24 @@ export class TemplateRenderer {
   }
 
   async render(template, env) {
-    const { g } = this;
-    g.fillStyle = '#000';
-    g.fillRect(0, 0, 1280, 720);
-    for (const group of template.Page?.Contents || []) {
-      const context = group.Context || {};
-      for (const el of group.Contents || []) await this.element(el, env, context);
+    if (this.busy) return; // a page is still drawing; the next tick will catch up
+    this.busy = true;
+    // Draw off screen, then copy, so a half-drawn page never shows.
+    const screen = this.g;
+    this.off ??= Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
+    this.g = this.off.getContext('2d');
+    this.g.fillStyle = '#000';
+    this.g.fillRect(0, 0, 1280, 720);
+    try {
+      for (const group of template.Page?.Contents || []) {
+        const context = group.Context || {};
+        for (const el of group.Contents || []) await this.element(el, env, context);
+      }
+    } finally {
+      this.g = screen;
+      this.busy = false;
     }
+    screen.drawImage(this.off, 0, 0);
   }
 
   async element(el, env, context) {
@@ -119,11 +146,18 @@ export class TemplateRenderer {
     switch (el.RenderType) {
       case 1: { // text
         const text = resolve(String(c[0] ?? ''), env, context);
-        const size = Number(c[2]) || 24;
-        g.font = `${size}px ${await this.font(String(c[1] || ''))}`;
+        if (!text) break;
+        const fontSpec = await this.font(String(c[1] || ''));
+        let size = Number(c[2]) || 24;
+        g.font = fontSpec.replace('SIZE', `${size}px`);
+        let tw = g.measureText(text).width;
+        if (w && tw > w) { // shrink to fit, down to 60%
+          size = Math.max(Math.floor(size * 0.6), Math.floor(size * w / tw));
+          g.font = fontSpec.replace('SIZE', `${size}px`);
+          tw = g.measureText(text).width;
+        }
         g.fillStyle = colour(fill);
         g.textBaseline = 'top';
-        const tw = g.measureText(text).width;
         const tx = el.HAlign === 1 ? x + (w - tw) / 2 : el.HAlign === 2 ? x + w - tw : x;
         const ty = el.VAlign === 1 ? y + (h - size) / 2 : el.VAlign === 2 ? y + h - size : y;
         g.save(); g.beginPath(); g.rect(x, y, w || 1280, h || 720); g.clip();
@@ -141,7 +175,10 @@ export class TemplateRenderer {
       }
       case 256: { // image
         const img = await this.image(String(c[0] || ''));
-        if (img) g.drawImage(img, x, y, w || img.width, h || img.height);
+        if (img) { // fit inside the box, keeping the image's shape
+          const k = Math.min((w || img.width) / img.width, (h || img.height) / img.height);
+          g.drawImage(img, x + ((w || img.width) - img.width * k) / 2, y + ((h || img.height) - img.height * k) / 2, img.width * k, img.height * k);
+        }
         break;
       }
       default: break;

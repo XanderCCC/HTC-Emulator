@@ -1,0 +1,403 @@
+{
+ "Meta": {
+  "Info": "HTC Emulator passenger page, written by hand in the Template Editor format.",
+  "Designer File": "passenger-sc-announce-1280x720"
+ },
+ "Page": {
+  "Contents": [
+   {
+    "Context": {
+     "BADGE": [
+      "#00000000",
+      "#0079C1FF"
+     ],
+     "BANNER_BG": [
+      "#00000000",
+      "#F9AE00FF",
+      "#F9AE00FF",
+      "#F9AE00FF"
+     ],
+     "BANNER_TEXT": [
+      "",
+      "Bus stopping",
+      "This bus terminates at the next stop",
+      "This bus terminates here"
+     ],
+     "LINE": [
+      "#00000000",
+      "#009879FF"
+     ],
+     "DOT": [
+      "#00000000",
+      "#009879FF"
+     ],
+     "DOT_FIRST": [
+      "#00000000",
+      "#F9AE00FF"
+     ],
+     "DOT_HOLE": [
+      "#00000000",
+      "#16233BFF"
+     ]
+    },
+    "Contents": [
+     {
+      "Bounds": [
+       0,
+       0,
+       1280,
+       720,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#16233BFF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       0,
+       0,
+       1280,
+       128,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#101A2DFF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       40,
+       28,
+       150,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "$(CONTEXT.BADGE[SYMBOL.EMU_HAS_JOURNEY])",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       40,
+       28,
+       150,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.LINE)",
+       "NunitoSans@900",
+       52
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 1,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       214,
+       28,
+       60,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_TO)",
+       "NunitoSans@400",
+       38
+      ],
+      "Display": [
+       "#FFFFFFB0",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       262,
+       28,
+       760,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_DEST)",
+       "NunitoSans@800",
+       46
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       1040,
+       28,
+       200,
+       72,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYSTEM.TIME.LOCAL:%H:%M)",
+       "NunitoSans@800",
+       46
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 2,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       0,
+       128,
+       768,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#0079C1FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       768,
+       128,
+       256,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#009879FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       1024,
+       128,
+       256,
+       12,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       0,
+       140,
+       1280,
+       500,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#16233BFF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       64,
+       214,
+       10,
+       300,
+       0,
+       0
+      ],
+      "Contents": [
+       0
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#FFFFFFFF"
+      ],
+      "RenderType": 16
+     },
+     {
+      "Bounds": [
+       104,
+       200,
+       1120,
+       70,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_ANN_LABEL)",
+       "NunitoSans@800",
+       54
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       104,
+       280,
+       1120,
+       150,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_ANN_NAME)",
+       "NunitoSans@900",
+       112
+      ],
+      "Display": [
+       "#FFFFFFFF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       104,
+       440,
+       1120,
+       70,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_ANN_SUB)",
+       "NunitoSans@500",
+       46
+      ],
+      "Display": [
+       "#FFFFFFCC",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 0,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       760,
+       648,
+       300,
+       64,
+       0,
+       0
+      ],
+      "Contents": [
+       "$(SYMBOL.EMU_STRAP)",
+       "NunitoSans@900",
+       28
+      ],
+      "Display": [
+       "#F9AE00FF",
+       0,
+       "#00000000"
+      ],
+      "HAlign": 2,
+      "VAlign": 1,
+      "RenderType": 1
+     },
+     {
+      "Bounds": [
+       1080,
+       650,
+       170,
+       60,
+       0,
+       0
+      ],
+      "Contents": [
+       "operator-logo"
+      ],
+      "Display": [
+       "#00000000",
+       0,
+       "#00000000"
+      ],
+      "RenderType": 256
+     }
+    ]
+   }
+  ]
+ }
+}

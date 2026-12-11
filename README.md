@@ -73,11 +73,11 @@ scripts and styles so a browser never mixes cached old files with new ones.
 | `js/engine.js` | Stop tracking and cue triggering |
 | `js/presenter.js` | Template expansion, LED pages, audio playlist |
 | `js/led.js`, `js/font.js` | Dot-matrix interior and destination signs, original LED font |
-| `js/tft.js` | Interior TFT passenger screen (switch on or off in the page) |
-| `js/tfttemplate.js` | Renders the card's own TFT content: Template Editor `.template` pages, boot screens, test pattern |
+| `js/tfttemplate.js` | Interior TFT: renders Template Editor `.template` pages, plus the card's boot screens and test pattern |
+| `templates/passenger-sc.template` | The passenger next-stop page, in the HTC's template format (built by `tools/make_passenger_template.py`) |
 | `js/sources.js`, `js/triplog.js` | Simulated drive and trip-log replay |
 | `vendor/sqljs` | [sql.js](https://github.com/sql-js/sql.js) 1.13.0 (MIT) |
 
 Planned: a fuller DG3-style driver controller.
 
-The TFT screen has a Stagecoach-style theme (colours after the operator's 2025 dark-blue look, with the freely licensed Nunito Sans font in `vendor/fonts`, OFL) and a neutral navy theme. The repo holds no operator logos or artwork: a logo and strapline can be added in the page and are kept only in your browser.
+The passenger TFT page is a Template Editor-format template styled after Stagecoach's 2025 dark-blue look, using the freely licensed Nunito Sans font (`vendor/fonts`, OFL). Its `EMU_*` symbols are display values the emulator supplies; edit the template or load your own `.template` from the page. The repo holds no operator logos or artwork: a logo and strapline can be added in the page and are kept only in your browser.
