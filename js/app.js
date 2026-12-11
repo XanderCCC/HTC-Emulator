@@ -22,6 +22,21 @@ const intSign = new LedSign($('int-sign'), { cols: 160, rows: 16, pitch: 6 });
 const destSign = new DestinationSign($('dest-sign'), { pitch: 5 });
 intSign.clear(); destSign.set('', '');
 
+// Matrix sizes: the sign, not the HTC, decides these, so they are settings.
+const DIMS = { int: [intSign, 160, 16], dest: [destSign, 168, 19] };
+for (const [k, [sign, c0, r0]] of Object.entries(DIMS)) {
+  const saved = JSON.parse(localStorage.getItem(`htc-dims-${k}`) || 'null') || [c0, r0];
+  const [ci, ri] = [$(`${k}-cols`), $(`${k}-rows`)];
+  ci.value = saved[0]; ri.value = saved[1];
+  sign.resize(saved[0], saved[1]);
+  const apply = () => {
+    const c = Math.min(400, Math.max(40, +ci.value || c0)), r = Math.min(32, Math.max(7, +ri.value || r0));
+    sign.resize(c, r);
+    localStorage.setItem(`htc-dims-${k}`, JSON.stringify([c, r]));
+  };
+  ci.addEventListener('change', apply); ri.addEventListener('change', apply);
+}
+
 // ---------- logging ----------
 function log(msg, cls = '') {
   const li = document.createElement('li');

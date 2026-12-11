@@ -1,6 +1,8 @@
-// Dot-matrix LED sign drawn on a canvas. Text is rasterised at high
-// resolution, averaged down to one cell per LED and thresholded, which gives
-// a believable matrix look without shipping a bitmap font.
+// Dot-matrix LED signs drawn on a canvas, using the project's own bitmap
+// font (js/font.js). The HTC only sends text to the sign; the sign draws it,
+// so matrix size is a property of the sign and is set in the UI.
+
+import { textBitmap, GLYPH_ROWS } from './font.js';
 
 const COLOURS = {
   amber: ['#ffb31a', '#2a1c05'],
@@ -9,18 +11,14 @@ const COLOURS = {
   green: ['#6dff5a', '#0e2a0b'],
 };
 
-const OVERSAMPLE = 6;
-
 export class LedSign {
-  constructor(canvas, { cols = 160, rows = 16, pitch = 5, colour = 'amber', font = 'Arial, Helvetica, sans-serif' } = {}) {
+  constructor(canvas, { cols = 160, rows = 16, pitch = 5, colour = 'amber' } = {}) {
     this.canvas = canvas;
     this.cols = cols; this.rows = rows; this.pitch = pitch;
-    this.font = font;
     this.setColour(colour);
     this.canvas.width = cols * pitch;
     this.canvas.height = rows * pitch;
     this.ctx = canvas.getContext('2d');
-    this.scratch = document.createElement('canvas');
     this.cache = new Map();
     this.pages = [];
     this.pageIndex = 0;
@@ -31,34 +29,20 @@ export class LedSign {
 
   setColour(name) { [this.on, this.off] = COLOURS[name] || COLOURS.amber; this.dirty = true; }
 
-  // Rasterise a line of text into a bitmap `height` LED rows tall (room for
-  // descenders included). Returns { w, h, bits: Uint8Array }.
-  bitmap(text, height, { bold = true, squeeze = 0.9 } = {}) {
-    const key = `${height}|${bold}|${squeeze}|${text}`;
-    if (this.cache.has(key)) return this.cache.get(key);
-    const s = OVERSAMPLE, c = this.scratch, g = c.getContext('2d', { willReadFrequently: true });
-    const px = Math.round(height * 1.05 * s);
-    const font = `${bold ? 'bold ' : ''}${px}px ${this.font}`;
-    g.font = font;
-    const w = Math.max(1, Math.ceil(g.measureText(text).width * squeeze / s) + 1);
-    c.width = w * s; c.height = height * s;
-    g.font = font;
-    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
-    g.setTransform(squeeze, 0, 0, 1, 0, 0);
-    g.fillText(text, 0, Math.round(height * s * 0.8));
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    const data = g.getImageData(0, 0, c.width, c.height).data;
-    const bits = new Uint8Array(w * height);
-    for (let y = 0; y < height; y++) for (let x = 0; x < w; x++) {
-      let sum = 0;
-      for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) sum += data[((y * s + yy) * c.width + x * s + xx) * 4];
-      bits[y * w + x] = sum / (s * s) > 100 ? 1 : 0;
+  // Bitmap for a line of text. sy=2 gives the tall one-line font.
+  bitmap(text, sy = 1, sx = 1) {
+    const key = `${sx}|${sy}|${text}`;
+    if (!this.cache.has(key)) {
+      if (this.cache.size > 400) this.cache.clear();
+      this.cache.set(key, textBitmap(text, sx, sy));
     }
-    const out = { w, h: height, bits };
-    if (this.cache.size > 400) this.cache.clear();
-    this.cache.set(key, out);
-    return out;
+    return this.cache.get(key);
+  }
+
+  resize(cols, rows) {
+    this.cols = cols; this.rows = rows;
+    this.canvas.width = cols * this.pitch;
+    this.canvas.height = rows * this.pitch;
   }
 
   // pages: [{ twoLine, lines: [..] }]; optional `hold` ms per page.
@@ -78,9 +62,9 @@ export class LedSign {
   }
 
   // Lay out one line into the frame buffer, scrolling it if it is too wide.
-  blit(frame, text, top, height, elapsed) {
+  blit(frame, text, top, sy, elapsed) {
     if (!text) return 0;
-    const bm = this.bitmap(text, height);
+    const bm = this.bitmap(text, sy);
     let x0;
     let scrollTime = 0;
     if (bm.w <= this.cols) x0 = Math.floor((this.cols - bm.w) / 2);
@@ -106,9 +90,12 @@ export class LedSign {
       let scroll = 0;
       if (page.twoLine) {
         const h = Math.floor(this.rows / 2);
-        scroll = Math.max(this.blit(frame, page.lines[0], 0, h, elapsed), this.blit(frame, page.lines[1], h, h, elapsed));
+        const top = Math.max(0, h - GLYPH_ROWS);
+        scroll = Math.max(this.blit(frame, page.lines[0], top, 1, elapsed), this.blit(frame, page.lines[1], h + top, 1, elapsed));
       } else {
-        scroll = this.blit(frame, page.lines.filter(Boolean).join(' '), 0, this.rows, elapsed);
+        const sy = this.rows >= GLYPH_ROWS * 2 ? 2 : 1;
+        const top = Math.floor((this.rows - GLYPH_ROWS * sy) / 2);
+        scroll = this.blit(frame, page.lines.filter(Boolean).join(' '), top, sy, elapsed);
       }
       const hold = Math.max(this.pageHold, scroll);
       if (this.pages.length > 1 && elapsed > hold) {
@@ -158,30 +145,33 @@ export class DestinationSign extends LedSign {
 
   draw(t) {
     const frame = new Uint8Array(this.cols * this.rows);
+    const tall = this.rows >= GLYPH_ROWS * 2 ? 2 : 1;
     let left = 0;
     if (this.route) {
-      const bm = this.bitmap(this.route, this.rows, { squeeze: 0.8 });
-      this.put(frame, bm, 1, 1);
+      const bm = this.bitmap(this.route, tall, 2);
+      this.put(frame, bm, 1, Math.floor((this.rows - bm.h) / 2));
       left = bm.w + 4;
     }
     if (this.dest) {
       const avail = this.cols - left;
-      const one = this.bitmap(this.dest, this.rows - 2);
-      if (one.w <= avail) this.put(frame, one, left + Math.floor((avail - one.w) / 2), 2);
+      const one = this.bitmap(this.dest, tall);
+      const mid = bm => Math.floor((this.rows - bm.h) / 2);
+      if (one.w <= avail) this.put(frame, one, left + Math.floor((avail - one.w) / 2), mid(one));
       else {
         const words = this.dest.split(' ');
         let best = null;
         for (let i = 1; i < words.length; i++) {
-          const a = this.bitmap(words.slice(0, i).join(' '), 10), b = this.bitmap(words.slice(i).join(' '), 10);
+          const a = this.bitmap(words.slice(0, i).join(' ')), b = this.bitmap(words.slice(i).join(' '));
           const wmax = Math.max(a.w, b.w);
           if (!best || wmax < best.wmax) best = { a, b, wmax };
         }
-        if (best && best.wmax <= avail) {
-          this.put(frame, best.a, left + Math.floor((avail - best.a.w) / 2), 0);
-          this.put(frame, best.b, left + Math.floor((avail - best.b.w) / 2), 9);
+        const half = Math.floor(this.rows / 2);
+        if (best && best.wmax <= avail && this.rows >= GLYPH_ROWS * 2) {
+          this.put(frame, best.a, left + Math.floor((avail - best.a.w) / 2), Math.max(0, half - GLYPH_ROWS));
+          this.put(frame, best.b, left + Math.floor((avail - best.b.w) / 2), half);
         } else {
           const travel = one.w + avail;
-          this.put(frame, one, left + avail - Math.floor(((t - this.pageStart) * 0.028) % travel), 2, left);
+          this.put(frame, one, left + avail - Math.floor(((t - this.pageStart) * 0.028) % travel), mid(one), left);
         }
       }
     }

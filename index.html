@@ -23,6 +23,10 @@
     <div class="panel">
       <h2>Front destination</h2>
       <canvas id="dest-sign" class="led"></canvas>
+      <div class="row small">
+        <span class="spacer"></span>
+        <label>Matrix <input type="number" class="dim" id="dest-cols" min="40" max="400"> × <input type="number" class="dim" id="dest-rows" min="7" max="32"> LEDs</label>
+      </div>
     </div>
     <div class="panel">
       <h2>Interior sign</h2>
@@ -36,6 +40,7 @@
             <option value="white">White</option><option value="green">Green</option>
           </select>
         </label>
+        <label>Matrix <input type="number" class="dim" id="int-cols" min="40" max="400"> × <input type="number" class="dim" id="int-rows" min="7" max="32"> LEDs</label>
         <label><input type="checkbox" id="mute"> Mute</label>
       </div>
     </div>
