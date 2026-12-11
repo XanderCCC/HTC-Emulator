@@ -1,0 +1,378 @@
+import { indexFolder, loadHtc } from './loader.js';
+import { Engine } from './engine.js';
+import { resolveEvent } from './config.js';
+import { expand, ledPages, AudioPlayer } from './presenter.js';
+import { LedSign, DestinationSign } from './led.js';
+import { SimDrive, LogReplay } from './sources.js';
+import { parseTripLog, mergeLogs } from './triplog.js';
+import { distance } from './geo.js';
+
+const $ = id => document.getElementById(id);
+const fmtTime = d => d.toLocaleTimeString('en-GB', { hour12: false });
+
+const app = {
+  htc: null, engine: null, player: null,
+  source: null, mode: 'sim', running: false, clockSpeed: 1, acc: 0,
+  simNow: new Date(), logRows: null,
+  led: { base: null, transient: null, timer: 0 },
+  trail: [], picked: null, keyed: '',
+};
+
+const intSign = new LedSign($('int-sign'), { cols: 160, rows: 16, pitch: 6 });
+const destSign = new DestinationSign($('dest-sign'), { pitch: 5 });
+intSign.clear(); destSign.set('', '');
+
+// ---------- logging ----------
+function log(msg, cls = '') {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="t">${fmtTime(app.simNow)}</span>`;
+  const s = document.createElement('span');
+  s.textContent = msg; if (cls) s.className = cls;
+  li.append(s);
+  const ol = $('event-log');
+  ol.prepend(li);
+  while (ol.children.length > 300) ol.lastChild.remove();
+}
+
+// ---------- loading ----------
+$('pick-htc').addEventListener('change', async e => {
+  if (!e.target.files.length) return;
+  try {
+    const index = indexFolder(e.target.files);
+    app.htc = await loadHtc(index, msg => ($('status').textContent = msg));
+    const { model, meta, mediaCount, cues, presentation } = app.htc;
+    app.engine = new Engine(model, cues);
+    app.player?.stop();
+    app.player = new AudioPlayer(app.htc.lookup, (item, file) => {
+      $('now-playing').textContent = file ? file.name.replace(/\.mp3$/i, '') : '–';
+    });
+    app.player.muted = $('mute').checked;
+    $('status').textContent = `Loaded ${model.journeys.length} journeys, ${mediaCount} announcements, ${presentation.events.length} events` +
+      (meta.HC_VERSION ? ` · content ${meta.HC_VERSION}` : '') + (meta.CREATED ? ` · ${meta.CREATED}` : '');
+    const dl = $('journey-options');
+    dl.innerHTML = '';
+    for (const j of model.journeys) {
+      const o = document.createElement('option');
+      o.value = journeyLabel(j);
+      dl.append(o);
+    }
+    $('journey-search').disabled = false;
+    $('replay-start').disabled = !app.logRows;
+    log(`Loaded HTC folder: ${Object.keys(cues.cues).length} cues, ${Object.keys(presentation.scripts).length} scripts`);
+    resetRun();
+    tickEngine({ lat: NaN, lon: NaN, door: false, code: '' }); // idle screen
+  } catch (err) {
+    console.error(err);
+    $('status').textContent = err.message;
+  }
+});
+
+const journeyLabel = j => `${j.line} to ${j.name} · ${j.label} [${j.codes.join(',') || 'no code'}]`;
+
+// ---------- controller ----------
+function showController() {
+  const j = app.engine?.journey || app.picked;
+  $('ctl-code').textContent = app.keyed || app.engine?.code || '––––––';
+  $('ctl-journey').textContent = j ? `${j.line} ${j.name}` : 'No journey';
+}
+
+$('keypad').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !app.htc) return;
+  const k = b.dataset.k;
+  if (k === 'clr') app.keyed = '';
+  else if (k === 'ent') { enterCode(app.keyed); app.keyed = ''; }
+  else if (app.keyed.length < 8) app.keyed += b.textContent;
+  showController();
+});
+
+function enterCode(code) {
+  if (!code) return;
+  const j = app.htc.model.journeyForCode(code);
+  if (!j) { log(`Code ${code}: no journey`, 'warn'); }
+  app.picked = j;
+  if (app.mode === 'sim') {
+    handleEvents(app.engine.setCode(code));
+    prepareSim();
+  }
+  showController();
+}
+
+$('journey-search').addEventListener('change', e => {
+  const j = app.htc?.model.journeys.find(x => journeyLabel(x) === e.target.value);
+  if (!j) return;
+  if (j.codes[0]) enterCode(j.codes[0]);
+  else { app.picked = j; prepareSim(); showController(); }
+});
+
+// ---------- presentation ----------
+function context(e) {
+  const eng = app.engine;
+  return {
+    JOURNEY: (e?.journey || eng.journey)?.attrs || {},
+    STOP: e?.point || eng.current?.point || {},
+    NEXT_STOP: eng.nextNode?.point || {},
+    now: app.simNow,
+  };
+}
+
+function showLed() {
+  const l = app.led.transient || app.led.base;
+  intSign.show(l ? ledPages(expand(l.text, { ...l.ctx, now: app.simNow })) : []);
+}
+
+function handleEvents(events) {
+  for (const e of events) {
+    if (e.event === 'EnterNewStop') {
+      const p = e.point;
+      log(`Current stop → ${[p.NewLocality, p.StopNameLang1 || p.Name].filter(Boolean).join(' ')} (${p.PointIdentifier || p.id})`, 'stop');
+      renderStops();
+      continue;
+    }
+    if (e.event === 'ClearDown') {
+      app.led.base = app.led.transient = null;
+      showLed();
+      destSign.set('', '');
+      renderStops();
+      continue;
+    }
+    const scripts = resolveEvent(app.htc.presentation, e.event, e.args);
+    const ctx = context(e);
+    const said = [];
+    for (const s of scripts) {
+      if (s.output === 'audio') {
+        const paths = s.files.map(f => expand(f, ctx));
+        const { files, missing } = app.player.announce(paths, s.priority, e.event);
+        said.push(files.map(f => f.name.replace(/\.mp3$/i, '')).join(' + '));
+        if (missing.length) log(`Missing audio: ${missing.join(', ')}`, 'warn');
+      } else if (s.output === 'led') {
+        const entry = { text: s.text, ctx };
+        if (s.duration > 0) {
+          app.led.transient = entry;
+          clearTimeout(app.led.timer);
+          app.led.timer = setTimeout(() => { app.led.transient = null; showLed(); }, s.duration);
+        } else {
+          app.led.base = entry; app.led.transient = null;
+        }
+        showLed();
+      }
+    }
+    const label = e.cue && e.args?.Range ? `${e.event} ${e.args.Range} m` : e.event;
+    log(`${label}${said.filter(Boolean).length ? ' · 🔊 ' + said.filter(Boolean).join(' | ') : ''}`);
+    if (e.event === 'EnterNewJourney' || e.event === 'JourneySelected') {
+      destSign.set(e.journey.line, e.journey.name);
+      $('journey-title').textContent = `${e.journey.line} to ${e.journey.name}`;
+      renderStops();
+    }
+  }
+  showController();
+}
+
+// Clock tokens on the LED (idle screen) need refreshing.
+setInterval(() => {
+  const l = app.led.transient || app.led.base;
+  if (l && /\\\{TIME/.test(l.text)) showLed();
+}, 1000);
+
+function tickEngine(sample) {
+  const evs = app.engine.tick(sample);
+  handleEvents(evs);
+}
+
+// ---------- journey panel and route ----------
+function renderStops() {
+  const eng = app.engine;
+  const j = eng?.journey || app.picked;
+  const ol = $('stop-list');
+  ol.innerHTML = '';
+  if (!j) { $('journey-title').textContent = ''; drawRoute(); return; }
+  $('journey-title').textContent = `${j.line} to ${j.name}`;
+  const next = eng.journey === j ? eng.nextNode : null;
+  j.nodes.forEach((n, i) => {
+    const li = document.createElement('li');
+    const p = n.point;
+    li.innerHTML = `<span class="seq">${i + 1}</span><span></span><span class="type"></span>`;
+    li.children[1].textContent = [p.NewLocality, p.StopNameLang1 || p.Name].filter(Boolean).join(', ');
+    li.children[2].textContent = `${n.stopType === 'Stop' ? '' : n.stopType + ' · '}${n.radius} m`;
+    if (eng.journey === j) {
+      if (i < eng.index) li.className = 'done';
+      if (i === eng.index) li.className = 'current';
+      if (n === next && i !== eng.index) li.className = 'next';
+    }
+    ol.append(li);
+  });
+  ol.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
+  drawRoute();
+}
+
+function drawRoute() {
+  const svg = $('route');
+  const j = app.engine?.journey || app.picked;
+  const pts = [...(j ? j.nodes.map(n => n.point) : []), ...app.trail];
+  const pos = app.engine?.pos;
+  if (pos) pts.push(pos);
+  if (!pts.length) { svg.innerHTML = ''; return; }
+  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+  for (const p of pts) {
+    minLat = Math.min(minLat, p.lat); maxLat = Math.max(maxLat, p.lat);
+    minLon = Math.min(minLon, p.lon); maxLon = Math.max(maxLon, p.lon);
+  }
+  const k = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+  const w = Math.max((maxLon - minLon) * k, 0.002), h = Math.max(maxLat - minLat, 0.002);
+  const scale = Math.min(380 / w, 240 / h);
+  const X = p => 200 + ((p.lon - (minLon + maxLon) / 2) * k) * scale;
+  const Y = p => 130 - (p.lat - (minLat + maxLat) / 2) * scale;
+  const mPerUnit = 111320 / scale;
+  let s = '';
+  if (app.trail.length > 1) s += `<polyline points="${app.trail.map(p => `${X(p).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')}" fill="none" stroke="#4b6fa8" stroke-width="1.5"/>`;
+  if (j) {
+    s += `<polyline points="${j.nodes.map(n => `${X(n.point).toFixed(1)},${Y(n.point).toFixed(1)}`).join(' ')}" fill="none" stroke="#555" stroke-dasharray="3 3"/>`;
+    const eng = app.engine;
+    j.nodes.forEach((n, i) => {
+      const cur = eng?.journey === j && i === eng.index;
+      const rr = n.radius / mPerUnit;
+      if (rr > 2) s += `<circle cx="${X(n.point)}" cy="${Y(n.point)}" r="${rr}" fill="none" stroke="${cur ? '#ffb31a' : '#333'}" stroke-width="0.8"/>`;
+      s += `<circle cx="${X(n.point)}" cy="${Y(n.point)}" r="${cur ? 4 : 2.5}" fill="${cur ? '#ffb31a' : i < (eng?.index ?? -1) && eng?.journey === j ? '#666' : '#ddd'}"><title>${(n.point.StopNameLang1 || '').replace(/</g, '')}</title></circle>`;
+    });
+  }
+  if (pos) s += `<circle cx="${X(pos)}" cy="${Y(pos)}" r="5" fill="#6dd36d" stroke="#000"/>`;
+  svg.innerHTML = s;
+  const eng = app.engine;
+  const nn = eng?.nextNode;
+  $('route-info').textContent = nn && pos
+    ? `Next: ${nn.point.StopNameLang1 || nn.point.Name} · ${Math.round(distance(pos.lat, pos.lon, nn.point.lat, nn.point.lon))} m · doors ${eng.door ? 'open' : 'closed'}`
+    : pos ? `Doors ${eng?.door ? 'open' : 'closed'}` : '–';
+}
+
+// ---------- running ----------
+function resetRun() {
+  app.running = false;
+  app.source = null;
+  app.trail = [];
+  app.acc = 0;
+  $('play-pause').disabled = true;
+  $('play-pause').textContent = 'Pause';
+  $('door-btn').disabled = true;
+}
+
+function prepareSim() {
+  $('sim-start').disabled = !(app.picked && app.picked.nodes.length > 1);
+  renderStops();
+}
+
+$('sim-start').addEventListener('click', () => {
+  const j = app.picked;
+  if (!j) return;
+  app.player.stop();
+  if (app.engine.journey === j) app.engine.rewind(); else app.engine.reset();
+  resetRun();
+  app.source = new SimDrive(j, {
+    speedKmh: +$('sim-speed').value || 40,
+    dwell: +$('sim-dwell').value || 0,
+    stopChance: (+$('sim-stopchance').value) / 100,
+  });
+  if (!j.codes[0]) app.engine.selectJourney(j, []);
+  app.simNow = new Date();
+  start();
+  log(`Simulated drive: ${j.line} to ${j.name}`);
+});
+
+$('door-btn').addEventListener('click', () => {
+  const s = app.source;
+  if (!(s instanceof SimDrive)) return;
+  s.doorOverride = s.doorOverride === null ? !s.door : s.doorOverride ? false : null;
+  $('door-btn').textContent = `Doors: ${s.doorOverride === null ? 'auto' : s.doorOverride ? 'held open' : 'held shut'}`;
+});
+
+$('pick-logs').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  const lists = await Promise.all(files.map(async f => parseTripLog(await f.text())));
+  app.logRows = mergeLogs(lists);
+  const r = app.logRows;
+  $('log-info').textContent = r.length
+    ? `${files.length} file(s), ${r.length} rows, ${new Date(r[0].t).toLocaleString('en-GB')} → ${fmtTime(new Date(r[r.length - 1].t))}`
+    : 'No rows found in those files.';
+  $('replay-start').disabled = !app.htc || !r.length;
+});
+
+$('replay-start').addEventListener('click', () => {
+  app.player.stop();
+  app.engine.reset();
+  resetRun();
+  app.picked = null;
+  app.source = new LogReplay(app.logRows);
+  app.simNow = new Date(app.source.start);
+  $('log-seek').disabled = false;
+  start();
+  log('Replaying trip log');
+});
+
+$('log-seek').addEventListener('input', e => {
+  const s = app.source;
+  if (!(s instanceof LogReplay)) return;
+  // Seeking restarts the engine from the chosen point.
+  const t = s.start + (s.end - s.start) * (+e.target.value / 1000);
+  app.engine.reset();
+  app.player.stop();
+  app.trail = [];
+  s.i = 0; s.t = s.start;
+  s.step((t - s.start) / 1000); // fast-forward without presenting
+  s.last.code && app.engine.setCode(s.last.code);
+});
+
+function start() {
+  app.running = true;
+  $('play-pause').disabled = false;
+  $('play-pause').textContent = 'Pause';
+  $('door-btn').disabled = !(app.source instanceof SimDrive);
+}
+
+$('play-pause').addEventListener('click', () => {
+  app.running = !app.running;
+  $('play-pause').textContent = app.running ? 'Pause' : 'Resume';
+});
+
+$('clock-speed').addEventListener('change', e => (app.clockSpeed = +e.target.value));
+$('led-colour').addEventListener('change', e => { intSign.setColour(e.target.value); destSign.setColour(e.target.value); });
+$('mute').addEventListener('change', e => { if (app.player) { app.player.muted = e.target.checked; app.player.el.volume = e.target.checked ? 0 : 1; } });
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  app.mode = t.dataset.tab;
+  $('tab-sim').classList.toggle('hidden', app.mode !== 'sim');
+  $('tab-replay').classList.toggle('hidden', app.mode !== 'replay');
+}));
+
+let lastDraw = 0;
+setInterval(() => {
+  if (!app.running || !app.source || !app.engine) return;
+  app.acc += 0.1 * app.clockSpeed;
+  while (app.acc >= 1) {
+    app.acc -= 1;
+    const s = app.source;
+    if (s instanceof SimDrive) {
+      app.simNow = new Date(app.simNow.getTime() + 1000);
+      tickEngine(s.step(1));
+      if (s.finished) { app.running = false; log('Drive finished'); $('play-pause').disabled = true; break; }
+    } else {
+      for (const sample of s.step(1)) {
+        app.simNow = new Date(sample.t);
+        tickEngine(sample);
+        $('log-node').textContent = sample.loggedNode || '–';
+      }
+      app.simNow = new Date(s.t);
+      if (s.finished) { app.running = false; log('Replay finished'); break; }
+      $('log-seek').value = Math.round(1000 * (s.t - s.start) / Math.max(1, s.end - s.start));
+      $('log-time').textContent = new Date(s.t).toLocaleString('en-GB');
+    }
+    const p = app.engine.pos;
+    if (p && (!app.trail.length || app.trail[app.trail.length - 1].lat !== p.lat || app.trail[app.trail.length - 1].lon !== p.lon)) {
+      app.trail.push({ ...p });
+      if (app.trail.length > 4000) app.trail.shift();
+    }
+  }
+  $('sim-clock').textContent = fmtTime(app.simNow);
+  const now = performance.now();
+  if (now - lastDraw > 250) { lastDraw = now; drawRoute(); }
+}, 100);

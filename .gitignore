@@ -1,0 +1,11 @@
+# Never commit Hanover content or trip logs
+*.db
+*.mp3
+*.lua
+*.csv
+*.jpg
+*.png
+!docs/**/*.png
+htc/
+data/
+node_modules/
