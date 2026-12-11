@@ -79,4 +79,4 @@ scripts and styles so a browser never mixes cached old files with new ones.
 
 Planned: a fuller DG3-style driver controller.
 
-The TFT screen uses an original navy theme inspired by current UK operator screens; it includes no operator logos or artwork.
+The TFT screen has a Stagecoach-style theme (colours after the operator's 2025 dark-blue look, with the freely licensed Nunito Sans font in `vendor/fonts`, OFL) and a neutral navy theme. The repo holds no operator logos or artwork: a logo and strapline can be added in the page and are kept only in your browser.

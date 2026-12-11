@@ -22,6 +22,7 @@ export class TftScreen {
     this.el.classList.add('tft');
     this.el.innerHTML = `
       <div class="tft-head">
+        <img class="tft-logo" alt="">
         <div class="tft-route"></div>
         <div class="tft-dest"><span class="tft-to">to</span> <span class="tft-dest-name"></span></div>
         <div class="tft-clock"></div>
@@ -35,11 +36,23 @@ export class TftScreen {
         </div>
         <ol class="tft-line"></ol>
       </div>
-      <div class="tft-foot"><span class="tft-msg"></span></div>`;
+      <div class="tft-stripe"><i></i><i></i><i></i></div>
+      <div class="tft-foot"><span class="tft-strap"></span><span class="tft-msg"></span></div>`;
     this.q = sel => this.el.querySelector(sel);
     this.msgIndex = 0;
     this.msgTimer = setInterval(() => this.rotateMessage(), 8000);
     this.rotateMessage();
+  }
+
+  // theme: 'navy' | 'sc'; logo: data URL picked by the user (kept on their machine); strap: text.
+  setStyle({ theme = 'sc', logo = '', strap = '' } = {}) {
+    this.el.classList.remove('theme-navy', 'theme-sc');
+    this.el.classList.add(`theme-${theme}`);
+    const img = this.q('.tft-logo');
+    img.src = logo || '';
+    img.hidden = !logo;
+    this.q('.tft-strap').textContent = strap;
+    this.q('.tft-strap').hidden = !strap;
   }
 
   rotateMessage() {
@@ -91,7 +104,7 @@ export class TftScreen {
     const mps = avgKmh / 3.6;
     let metres = 0, prev = pos;
     const items = [];
-    for (let i = start; i < nodes.length && items.length < 5; i++) {
+    for (let i = start; i < nodes.length && items.length < 4; i++) {
       const n = nodes[i];
       if (prev) metres += distance(prev.lat, prev.lon, n.point.lat, n.point.lon);
       prev = n.point;

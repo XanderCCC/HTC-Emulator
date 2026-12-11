@@ -111,3 +111,39 @@ input.dim { width: 4.5em; }
 .tft-msg { opacity: 0; transition: opacity .25s; }
 .tft-msg.show { opacity: .9; }
 .tft-foot::before { content: ""; width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: var(--sun); margin-right: 1.6cqw; flex: none; }
+
+/* Optional brand pieces (logo and strapline are supplied by the user) */
+.tft-logo { height: 6cqw; max-width: 18cqw; object-fit: contain; }
+.tft-logo[hidden], .tft-strap[hidden] { display: none; }
+.tft-stripe { display: none; }
+.tft-strap { font-weight: 800; margin-right: 2.5cqw; white-space: nowrap; }
+
+/* Dark-blue operator theme: palette after Stagecoach's 2025 look
+   (dark blue with restrained lighter blue, teal green and yellow). */
+@font-face { font-family: "HTC Nunito Sans"; src: url("../vendor/fonts/NunitoSans-latin.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+.tft.theme-sc {
+  --navy: #16233b; --navy-2: #101a2d; --sky: #0079c1; --sky-light: #5cb8ec; --teal: #009879; --sun: #f9ae00;
+  font-family: "HTC Nunito Sans", "Nunito Sans", system-ui, sans-serif;
+  background: var(--navy);
+  grid-template-rows: 10cqw .9cqw minmax(0, 1fr) 5.5cqw;
+}
+.tft.theme-sc .tft-head { grid-row: 1; border-bottom: 0; background: var(--navy-2); }
+.tft.theme-sc .tft-stripe { display: grid; grid-row: 2; grid-template-columns: 3fr 1fr 1fr; }
+.tft.theme-sc .tft-stripe i:nth-child(1) { background: var(--sky); }
+.tft.theme-sc .tft-stripe i:nth-child(2) { background: var(--teal); }
+.tft.theme-sc .tft-stripe i:nth-child(3) { background: var(--sun); }
+.tft.theme-sc .tft-body { grid-row: 3; }
+.tft.theme-sc .tft-foot { grid-row: 4; background: var(--navy-2); border-top: 0; }
+.tft.theme-sc .tft-route { background: var(--sky); color: #fff; border-radius: 1cqw; font-weight: 900; }
+.tft.theme-sc .tft-dest { font-weight: 800; }
+.tft.theme-sc .tft-label { color: var(--sun); letter-spacing: .04em; font-weight: 800; }
+.tft.theme-sc .tft-stop { font-weight: 900; letter-spacing: -.01em; }
+.tft.theme-sc .tft-line li .eta { color: var(--sky-light); }
+.tft.theme-sc .tft-line li .dot { background: var(--navy); }
+.tft.theme-sc .tft-line li.first .dot { background: var(--sun); border-color: var(--sun); }
+.tft.theme-sc .tft-banner.end { background: var(--sun); color: var(--navy); }
+.tft.theme-sc .tft-banner.stopping { background: var(--sun); color: var(--navy); }
+.tft.theme-sc .tft-foot::before { background: var(--teal); }
+.tft.theme-sc .tft-strap { color: var(--sun); }
+.tft-settings { gap: 8px; }
+.tft-settings input[type=text] { width: 12em; }

@@ -24,6 +24,23 @@ const tftOn = $('tft-on');
 tftOn.checked = localStorage.getItem('htc-tft') !== '0';
 const showTft = () => { $('tft').classList.toggle('hidden', !tftOn.checked); localStorage.setItem('htc-tft', tftOn.checked ? '1' : '0'); };
 tftOn.addEventListener('change', showTft); showTft();
+// Theme, strapline and logo stay in this browser only; the logo is never uploaded or committed.
+const tftStyle = JSON.parse(localStorage.getItem('htc-tft-style') || '{}');
+const applyTftStyle = () => { tft.setStyle(tftStyle); localStorage.setItem('htc-tft-style', JSON.stringify(tftStyle)); };
+$('tft-theme').value = tftStyle.theme || 'sc';
+$('tft-strap').value = tftStyle.strap || '';
+$('tft-theme').addEventListener('change', e => { tftStyle.theme = e.target.value; applyTftStyle(); });
+$('tft-strap').addEventListener('input', e => { tftStyle.strap = e.target.value; applyTftStyle(); });
+$('tft-logo').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { tftStyle.logo = r.result; try { applyTftStyle(); } catch { tft.setStyle(tftStyle); } };
+  r.readAsDataURL(f);
+});
+$('tft-logo-clear').addEventListener('click', () => { tftStyle.logo = ''; applyTftStyle(); });
+tftStyle.theme ||= 'sc';
+tft.setStyle(tftStyle);
 let stopping = false;
 const refreshTft = () => { if (tftOn.checked) tft.update({ engine: app.engine, now: app.simNow, stopping }); };
 
